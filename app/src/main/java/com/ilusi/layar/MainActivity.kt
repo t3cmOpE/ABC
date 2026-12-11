@@ -1,4 +1,5 @@
 
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.ilusi.layar
 
 import android.Manifest
@@ -148,10 +149,10 @@ fun IlusiApp() {
                 SwitchRow("Bisukan suara", s.muted) { update(s.copy(muted = it)) }
                 Text("Mode tampilan", style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = s.cover, onClick = { update(s.copy(cover = true)) }) {
+                    FilterChip(selected = s.cover, onClick = { update(s.copy(cover = true)) }, label = {
                         Text("Crop penuh")
                     }
-                    FilterChip(selected = !s.cover, onClick = { update(s.copy(cover = false)) }) {
+                    FilterChip(selected = !s.cover, onClick = { update(s.copy(cover = false)) }, label = {
                         Text("Regangkan")
                     }
                 }
@@ -160,10 +161,10 @@ fun IlusiApp() {
             // ---- grid ----
             SectionCard("Ukuran piksel") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = s.auto, onClick = { update(s.copy(auto = true)) }) {
+                    FilterChip(selected = s.auto, onClick = { update(s.copy(auto = true)) }, label = {
                         Text("Otomatis")
                     }
-                    FilterChip(selected = !s.auto, onClick = { update(s.copy(auto = false)) }) {
+                    FilterChip(selected = !s.auto, onClick = { update(s.copy(auto = false)) }, label = {
                         Text("Manual")
                     }
                 }
@@ -226,7 +227,7 @@ private fun SectionCard(title: String, content: @Composable ColumnScope.() -> Un
 private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Switch(selected = checked, onClick = onChange)
+        Switch(checked = checked, onCheckedChange = onChange)
     }
 }
 
