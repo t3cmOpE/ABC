@@ -151,10 +151,10 @@ fun IlusiApp() {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = s.cover, onClick = { update(s.copy(cover = true)) }, label = {
                         Text("Crop penuh")
-                    }
+                    })
                     FilterChip(selected = !s.cover, onClick = { update(s.copy(cover = false)) }, label = {
                         Text("Regangkan")
-                    }
+                    })
                 }
             }
 
@@ -163,10 +163,10 @@ fun IlusiApp() {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = s.auto, onClick = { update(s.copy(auto = true)) }, label = {
                         Text("Otomatis")
-                    }
+                    })
                     FilterChip(selected = !s.auto, onClick = { update(s.copy(auto = false)) }, label = {
                         Text("Manual")
-                    }
+                    })
                 }
                 Spacer(Modifier.height(8.dp))
                 if (s.auto) {
