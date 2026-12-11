@@ -1,4 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.ilusi.layar
 
@@ -51,9 +50,8 @@ fun IlusiTheme(content: @Composable () -> Unit) {
         dark -> darkColorScheme()
         else -> lightColorScheme()
     }
-    MaterialExpressiveTheme(
+    MaterialTheme(
         colorScheme = scheme,
-        motionScheme = MotionScheme.expressive(),
         content = content,
     )
 }
@@ -101,7 +99,7 @@ fun IlusiApp() {
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
-            LargeFlexibleTopAppBar(
+            LargeTopAppBar(
                 title = { Text("Ilusi Layar", fontWeight = FontWeight.SemiBold) },
                 scrollBehavior = scroll,
             )
@@ -150,10 +148,10 @@ fun IlusiApp() {
                 SwitchRow("Bisukan suara", s.muted) { update(s.copy(muted = it)) }
                 Text("Mode tampilan", style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ToggleButton(checked = s.cover, onCheckedChange = { update(s.copy(cover = true)) }) {
+                    FilterChip(selected = s.cover, onClick = { update(s.copy(cover = true)) }) {
                         Text("Crop penuh")
                     }
-                    ToggleButton(checked = !s.cover, onCheckedChange = { update(s.copy(cover = false)) }) {
+                    FilterChip(selected = !s.cover, onClick = { update(s.copy(cover = false)) }) {
                         Text("Regangkan")
                     }
                 }
@@ -162,10 +160,10 @@ fun IlusiApp() {
             // ---- grid ----
             SectionCard("Ukuran piksel") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ToggleButton(checked = s.auto, onCheckedChange = { update(s.copy(auto = true)) }) {
+                    FilterChip(selected = s.auto, onClick = { update(s.copy(auto = true)) }) {
                         Text("Otomatis")
                     }
-                    ToggleButton(checked = !s.auto, onCheckedChange = { update(s.copy(auto = false)) }) {
+                    FilterChip(selected = !s.auto, onClick = { update(s.copy(auto = false)) }) {
                         Text("Manual")
                     }
                 }
@@ -228,7 +226,7 @@ private fun SectionCard(title: String, content: @Composable ColumnScope.() -> Un
 private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(selected = checked, onClick = onChange)
     }
 }
 
