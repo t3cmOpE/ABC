@@ -185,12 +185,36 @@ fun IlusiApp() {
             }
 
             // ---- redup ----
-            SectionCard("Peredupan aplikasi") {
-                LabeledSlider("Redup: ${(s.dim * 100).roundToInt()}%", s.dim, 0f..0.9f) {
+            SectionCard("Mode video") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = !s.fullColor, onClick = { update(s.copy(fullColor = false)) }, label = {
+                        Text("Transparan")
+                    })
+                    FilterChip(selected = s.fullColor, onClick = { update(s.copy(fullColor = true)) }, label = {
+                        Text("Full color")
+                    })
+                }
+                Text(
+                    if (s.fullColor)
+                        "Video tampil pekat dan warnanya penuh. Di Android 12+, Android memblokir sentuhan " +
+                            "ke aplikasi lain selama overlay pekat, jadi layar tidak bisa disentuh."
+                    else
+                        "Video sedikit tembus pandang (75%) sehingga sentuhan tetap sampai ke aplikasi di bawahnya.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (s.fullColor) MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            SectionCard("Kecerahan") {
+                LabeledSlider("Kecerahan video: ${(s.bright * 100).roundToInt()}%", s.bright, 0.2f..1.5f) {
+                    update(s.copy(bright = it))
+                }
+                LabeledSlider("Redup aplikasi: ${(s.dim * 100).roundToInt()}%", s.dim, 0f..1f) {
                     update(s.copy(dim = it))
                 }
                 Text(
-                    "Makin tinggi, aplikasi di belakang makin gelap dan video makin menonjol dari jauh.",
+                    "Kecerahan mengatur terang titik video. Redup mengatur gelap aplikasi di belakang celah. Atur keduanya agar kontras video terlihat jelas dari jauh.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -198,11 +222,11 @@ fun IlusiApp() {
 
             // ---- pratinjau ----
             SectionCard("Pratinjau pola (diperbesar)") {
-                PatternPreview(cell, dot, s.dim)
+                PatternPreview(cell, dot, s.dim, s.bright)
             }
 
             Text(
-                "Sentuhan tetap tembus ke aplikasi di bawahnya. Overlay dibatasi transparansi 80% " +
+                "Pada mode Transparan, sentuhan tembus ke aplikasi di bawahnya. Overlay dibatasi 75% " +
                     "agar Android 12+ tidak memblokir sentuhan.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -244,8 +268,8 @@ private fun LabeledSlider(
 }
 
 @Composable
-private fun PatternPreview(cell: Int, dot: Int, dim: Float) {
-    val dotColor = MaterialTheme.colorScheme.tertiary
+private fun PatternPreview(cell: Int, dot: Int, dim: Float, bright: Float) {
+    val dotColor = androidx.compose.ui.graphics.lerp(Color.Black, Color.White, bright.coerceIn(0f, 1f))
     Canvas(Modifier.fillMaxWidth().height(120.dp)) {
         // latar bergaris warna sebagai "aplikasi" di belakang overlay
         drawRect(

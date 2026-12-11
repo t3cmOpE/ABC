@@ -25,6 +25,7 @@ class IllusionRenderer(
     @Volatile var cell = 3f
     @Volatile var dot = 2f
     @Volatile var dim = 0.55f
+    @Volatile var bright = 1.0f
     @Volatile var cover = true
     @Volatile var videoW = 0
     @Volatile var videoH = 0
@@ -104,6 +105,7 @@ class IllusionRenderer(
         GLES20.glUniform1f(GLES20.glGetUniformLocation(program, "uCell"), cell)
         GLES20.glUniform1f(GLES20.glGetUniformLocation(program, "uDot"), dot)
         GLES20.glUniform1f(GLES20.glGetUniformLocation(program, "uDim"), dim)
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(program, "uBright"), bright)
 
         val pos = GLES20.glGetAttribLocation(program, "aPos")
         GLES20.glEnableVertexAttribArray(pos)
@@ -152,6 +154,7 @@ class IllusionRenderer(
             uniform float uCell;
             uniform float uDot;
             uniform float uDim;
+            uniform float uBright;
             void main() {
                 vec2 f = floor(gl_FragCoord.xy);
                 vec2 c = floor(f / uCell);
@@ -160,7 +163,8 @@ class IllusionRenderer(
                     vec2 uv = (c * uCell + uDot * 0.5) / uRes;
                     uv = (uv - 0.5) * uCrop + 0.5;
                     vec4 t = uSt * vec4(uv, 0.0, 1.0);
-                    gl_FragColor = vec4(texture2D(uTex, t.xy).rgb, 1.0);
+                    vec3 rgb = min(texture2D(uTex, t.xy).rgb * uBright, vec3(1.0));
+                    gl_FragColor = vec4(rgb, 1.0);
                 } else {
                     gl_FragColor = vec4(0.0, 0.0, 0.0, uDim);
                 }

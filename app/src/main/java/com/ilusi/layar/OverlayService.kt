@@ -34,6 +34,7 @@ class OverlayService : Service() {
     private var player: MediaPlayer? = null
     private var surface: Surface? = null
     private var settings = Settings()
+    private var overlayLp: WindowManager.LayoutParams? = null
 
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         main.post { onSettingsChanged() }
@@ -98,13 +99,15 @@ class OverlayService : Service() {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
             PixelFormat.TRANSLUCENT,
         ).apply {
             // Android 12+ memblokir sentuhan yang menembus jendela overlay dengan alpha > 0.8.
-            alpha = 0.8f
+            // Pakai nilai di bawah batas, bukan tepat 0.8, supaya aman dari pembulatan float.
+            alpha = settings.windowAlpha()
             if (Build.VERSION.SDK_INT >= 30) {
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             } else if (Build.VERSION.SDK_INT >= 28) {
@@ -112,6 +115,7 @@ class OverlayService : Service() {
             }
         }
 
+        overlayLp = lp
         renderer = r
         glView = view
         wm.addView(view, lp)
@@ -122,7 +126,8 @@ class OverlayService : Service() {
         val cell = settings.cellPx(resources.displayMetrics.densityDpi)
         r.cell = cell.toFloat()
         r.dot = settings.dotPx(cell).toFloat()
-        r.dim = settings.dim
+        r.dim = settings.dim.coerceIn(0f, 1f)
+        r.bright = settings.bright
         r.cover = settings.cover
     }
 
@@ -173,6 +178,12 @@ class OverlayService : Service() {
         val old = settings
         settings = prefs.load()
         renderer?.let { applyToRenderer(it) }
+        val lp = overlayLp
+        val v = glView
+        if (lp != null && v != null && lp.alpha != settings.windowAlpha()) {
+            lp.alpha = settings.windowAlpha()
+            try { wm.updateViewLayout(v, lp) } catch (_: Exception) {}
+        }
         glView?.requestRender()
         if (old.uri != settings.uri) {
             releasePlayer()
@@ -248,6 +259,7 @@ class OverlayService : Service() {
             try { wm.removeView(it) } catch (_: Exception) {}
         }
         glView = null
+        overlayLp = null
         renderer?.release()
         renderer = null
         OverlayState.running = false
